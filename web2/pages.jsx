@@ -267,9 +267,9 @@ function Entry({ id }) {
 
 function Contact() {
   const { lang } = useApp();
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState('idle');
   const [reason, setReason] = useState(0);
-  const L = lang === 'es' ? { name: 'Nombre', email: 'Email', msg: 'Mensaje', ok: 'Se ha abierto tu correo con el mensaje preparado: solo tienes que pulsar Enviar. Si no se abre, escríbeme a ' + QY.contact.email + '.', reason: 'Motivo', h: 'Prensa, colaboraciones, pasarelas, exposiciones y confección a medida.' } : { name: 'Name', email: 'Email', msg: 'Message', ok: 'Your email app has opened with the message ready: just press Send. If it did not open, write to ' + QY.contact.email + '.', reason: 'Reason', h: 'Press, collaborations, runways, exhibitions and made-to-measure.' };
+  const L = lang === 'es' ? { name: 'Nombre', email: 'Email', msg: 'Mensaje', ok: 'Mensaje enviado. Gracias, te respondo en breve.', sending: 'Enviando…', err: 'No se ha podido enviar. Escríbeme directamente a ' + QY.contact.email + '.', reason: 'Motivo', h: 'Prensa, colaboraciones, pasarelas, exposiciones y confección a medida.' } : { name: 'Name', email: 'Email', msg: 'Message', ok: 'Message sent. Thank you, I will reply soon.', sending: 'Sending…', err: 'It could not be sent. Please write to ' + QY.contact.email + '.', reason: 'Reason', h: 'Press, collaborations, runways, exhibitions and made-to-measure.' };
   return (
     <div>
       <section className="qy-contact">
@@ -281,21 +281,29 @@ function Contact() {
           {QY.contact.linkedin && <a className="qy-body" href={QY.contact.linkedin} target="_blank" rel="noopener">LinkedIn</a>}
         </div>
         <form className="qy-form" onSubmit={e => {
-          // Sin servidor: el formulario prepara un correo en el programa de email de quien escribe.
+          // Envío directo con FormSubmit (sin abrir el correo de quien escribe).
           e.preventDefault();
           const f = e.currentTarget;
-          const subject = '[' + tr(QY.contact.reasons[reason], 'es') + '] ' + f.nombre.value;
-          const body = f.mensaje.value + '\n\n— ' + f.nombre.value + ' · ' + f.correo.value;
-          location.href = 'mailto:' + QY.contact.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-          setSent(true);
+          if (f._honey.value) return;
+          setSent('sending');
+          fetch('https://formsubmit.co/ajax/' + QY.contact.email, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              _subject: 'Web By QiYo · ' + tr(QY.contact.reasons[reason], 'es') + ' · ' + f.nombre.value,
+              _replyto: f.correo.value, _template: 'table', _captcha: 'false',
+              Motivo: tr(QY.contact.reasons[reason], 'es'), Nombre: f.nombre.value, Email: f.correo.value, Mensaje: f.mensaje.value,
+            }),
+          }).then(r => r.json()).then(d => setSent(d && (d.success === true || d.success === 'true') ? 'ok' : 'error')).catch(() => setSent('error'));
         }}>
+          <input type="text" name="_honey" tabIndex="-1" autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
           <div className="qy-field full"><span className="qy-eyebrow qy-mute">{L.reason}</span>
             <div className="qy-chips qy-chips-line">{QY.contact.reasons.map((r, i) => <button type="button" key={i} className={reason === i ? 'on' : ''} onClick={() => setReason(i)}>{tr(r, lang)}</button>)}</div>
           </div>
           <label className="qy-field"><span className="qy-eyebrow qy-mute">{L.name}</span><input name="nombre" autoComplete="name" required /></label>
           <label className="qy-field"><span className="qy-eyebrow qy-mute">{L.email}</span><input name="correo" type="email" autoComplete="email" required /></label>
           <label className="qy-field full"><span className="qy-eyebrow qy-mute">{L.msg}</span><textarea name="mensaje" rows="5" required></textarea></label>
-          <div className="qy-field full">{sent ? <div className="qy-body">{L.ok}</div> : <button className="qy-submit" type="submit">{tr(QY.ui.send, lang)} →</button>}</div>
+          <div className="qy-field full">{sent === 'ok' ? <div className="qy-body">{L.ok}</div> : sent === 'error' ? <div className="qy-body">{L.err} <a className="qy-link" href={'mailto:' + QY.contact.email} style={{ textDecoration: 'underline' }}>{QY.contact.email}</a></div> : <button className="qy-submit" type="submit" disabled={sent === 'sending'}>{sent === 'sending' ? L.sending : tr(QY.ui.send, lang) + ' →'}</button>}</div>
         </form>
       </section>
       <Footer />

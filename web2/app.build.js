@@ -2302,7 +2302,7 @@ function Entry(_ref5) {
 function Contact() {
   var _useApp7 = useApp(),
     lang = _useApp7.lang;
-  var _useState3 = useState(false),
+  var _useState3 = useState('idle'),
     _useState4 = _slicedToArray(_useState3, 2),
     sent = _useState4[0],
     setSent = _useState4[1];
@@ -2314,14 +2314,18 @@ function Contact() {
     name: 'Nombre',
     email: 'Email',
     msg: 'Mensaje',
-    ok: 'Se ha abierto tu correo con el mensaje preparado: solo tienes que pulsar Enviar. Si no se abre, escríbeme a ' + QY.contact.email + '.',
+    ok: 'Mensaje enviado. Gracias, te respondo en breve.',
+    sending: 'Enviando…',
+    err: 'No se ha podido enviar. Escríbeme directamente a ' + QY.contact.email + '.',
     reason: 'Motivo',
     h: 'Prensa, colaboraciones, pasarelas, exposiciones y confección a medida.'
   } : {
     name: 'Name',
     email: 'Email',
     msg: 'Message',
-    ok: 'Your email app has opened with the message ready: just press Send. If it did not open, write to ' + QY.contact.email + '.',
+    ok: 'Message sent. Thank you, I will reply soon.',
+    sending: 'Sending…',
+    err: 'It could not be sent. Please write to ' + QY.contact.email + '.',
     reason: 'Reason',
     h: 'Press, collaborations, runways, exhibitions and made-to-measure.'
   };
@@ -2351,12 +2355,46 @@ function Contact() {
     onSubmit: function onSubmit(e) {
       e.preventDefault();
       var f = e.currentTarget;
-      var subject = '[' + tr(QY.contact.reasons[reason], 'es') + '] ' + f.nombre.value;
-      var body = f.mensaje.value + '\n\n— ' + f.nombre.value + ' · ' + f.correo.value;
-      location.href = 'mailto:' + QY.contact.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-      setSent(true);
+      if (f._honey.value) return;
+      setSent('sending');
+      fetch('https://formsubmit.co/ajax/' + QY.contact.email, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          _subject: 'Web By QiYo · ' + tr(QY.contact.reasons[reason], 'es') + ' · ' + f.nombre.value,
+          _replyto: f.correo.value,
+          _template: 'table',
+          _captcha: 'false',
+          Motivo: tr(QY.contact.reasons[reason], 'es'),
+          Nombre: f.nombre.value,
+          Email: f.correo.value,
+          Mensaje: f.mensaje.value
+        })
+      }).then(function (r) {
+        return r.json();
+      }).then(function (d) {
+        return setSent(d && (d.success === true || d.success === 'true') ? 'ok' : 'error');
+      })["catch"](function () {
+        return setSent('error');
+      });
     }
-  }, React.createElement("div", {
+  }, React.createElement("input", {
+    type: "text",
+    name: "_honey",
+    tabIndex: "-1",
+    autoComplete: "off",
+    "aria-hidden": "true",
+    style: {
+      position: 'absolute',
+      left: '-9999px',
+      width: 1,
+      height: 1,
+      opacity: 0
+    }
+  }), React.createElement("div", {
     className: "qy-field full"
   }, React.createElement("span", {
     className: "qy-eyebrow qy-mute"
@@ -2398,12 +2436,21 @@ function Contact() {
     required: true
   })), React.createElement("div", {
     className: "qy-field full"
-  }, sent ? React.createElement("div", {
+  }, sent === 'ok' ? React.createElement("div", {
     className: "qy-body"
-  }, L.ok) : React.createElement("button", {
+  }, L.ok) : sent === 'error' ? React.createElement("div", {
+    className: "qy-body"
+  }, L.err, " ", React.createElement("a", {
+    className: "qy-link",
+    href: 'mailto:' + QY.contact.email,
+    style: {
+      textDecoration: 'underline'
+    }
+  }, QY.contact.email)) : React.createElement("button", {
     className: "qy-submit",
-    type: "submit"
-  }, tr(QY.ui.send, lang), " \u2192")))), React.createElement(Footer, null));
+    type: "submit",
+    disabled: sent === 'sending'
+  }, sent === 'sending' ? L.sending : tr(QY.ui.send, lang) + ' →')))), React.createElement(Footer, null));
 }
 Object.assign(window, {
   Collections: Collections,
@@ -3839,7 +3886,7 @@ function legalBody(id, lang, g) {
   }, QY.contact.email);
   if (id === 'aviso') return [[es ? 'Titular' : 'Owner', React.createElement(React.Fragment, null, es ? 'Este sitio web es titularidad de ' : 'This website is owned by ', g.owner, es ? ', persona física y titular de la marca registrada By QiYo' : ', a private individual and owner of the registered trademark By QiYo', g.nif ? ', NIF ' + g.nif : '', g.address ? (es ? ', con domicilio en ' : ', with address at ') + g.address : (es ? ', con residencia en ' : ', based in ') + g.city, es ? '. Contacto: ' : '. Contact: ', mail, ".")], [es ? 'Objeto' : 'Purpose', es ? 'By QiYo es la web de portfolio de la diseñadora Carmen Álvarez Feriche. Presenta colecciones, proyectos y procesos de trabajo. No se realizan ventas ni se desarrolla actividad económica a través de este sitio.' : 'By QiYo is the portfolio website of designer Carmen Álvarez Feriche. It presents collections, projects and working processes. No sales or economic activity take place through this site.'], [es ? 'Propiedad intelectual' : 'Intellectual property', es ? 'Los diseños, fotografías, textos, modelos 3D y la marca By QiYo son propiedad de su titular o se usan con autorización. Queda prohibida su reproducción, distribución o transformación sin permiso expreso por escrito.' : 'The designs, photographs, texts, 3D models and the By QiYo brand belong to their owner or are used with permission. Reproduction, distribution or transformation without express written permission is prohibited.'], [es ? 'Responsabilidad' : 'Liability', es ? 'El titular no se hace responsable del uso indebido de los contenidos ni de los sitios externos enlazados, como Instagram.' : 'The owner is not liable for misuse of the content or for linked external sites such as Instagram.'], [es ? 'Legislación aplicable' : 'Applicable law', es ? 'Este aviso se rige por la legislación española.' : 'This notice is governed by Spanish law.']];
   if (id === 'privacidad') return [[es ? 'Responsable' : 'Controller', React.createElement(React.Fragment, null, g.owner, g.nif ? ', NIF ' + g.nif : '', '. ', g.address || g.city, '. ', mail, ".")], [es ? 'Qué datos se recogen' : 'What data is collected', es ? 'Solo los que envías a través del formulario de contacto o por email: nombre, dirección de correo y el contenido del mensaje.' : 'Only what you send through the contact form or by email: name, email address and the message content.'], [es ? 'Finalidad y base legal' : 'Purpose and legal basis', es ? 'Responder a tu consulta (prensa, colaboraciones, pasarelas, exposiciones o confección a medida). La base legal es tu consentimiento al enviar el mensaje (art. 6.1.a RGPD).' : 'To reply to your enquiry (press, collaborations, runways, exhibitions or made-to-measure). The legal basis is your consent when sending the message (art. 6.1.a GDPR).'], [es ? 'Conservación' : 'Retention', es ? 'Los datos se conservan mientras dure la comunicación y, después, durante el tiempo necesario para atender posibles responsabilidades. No se ceden a terceros salvo obligación legal.' : 'Data is kept for as long as the conversation lasts and afterwards only as long as needed to meet legal obligations. It is not shared with third parties unless legally required.'], [es ? 'Tus derechos' : 'Your rights', React.createElement(React.Fragment, null, es ? 'Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a ' : 'You can exercise your rights of access, rectification, erasure, objection, restriction and portability by writing to ', mail, es ? '. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).' : '. You may also file a complaint with the Spanish Data Protection Agency (aepd.es).')]];
-  return [[es ? 'Qué cookies usa esta web' : 'Cookies used', es ? 'Solo almacenamiento técnico necesario para el funcionamiento: recordar el idioma, el modo claro u oscuro y la última página visitada. Se guarda en tu navegador y no identifica a nadie.' : 'Only technical storage needed for the site to work: remembering the language, light or dark mode and the last page visited. It stays in your browser and does not identify anyone.'], [es ? 'Analítica y terceros' : 'Analytics and third parties', es ? 'No se usan cookies de analítica, publicidad ni redes sociales. Las tipografías se cargan desde Google Fonts, que puede registrar tu dirección IP de forma técnica.' : 'No analytics, advertising or social media cookies are used. Fonts are loaded from Google Fonts, which may technically log your IP address.'], [es ? 'Consentimiento' : 'Consent', es ? 'Al tratarse solo de almacenamiento técnico, no es necesario pedir consentimiento (art. 22.2 LSSI-CE). Si en el futuro se añade analítica, se mostrará un aviso para aceptarla o rechazarla.' : 'As only technical storage is used, consent is not required (art. 22.2 LSSI-CE). If analytics are added in future, a banner will let you accept or reject them.'], [es ? 'Cómo borrarlas' : 'How to delete them', es ? 'Puedes eliminar estos datos en cualquier momento desde la configuración de tu navegador.' : 'You can delete this data at any time from your browser settings.']];
+  return [[es ? 'Qué cookies usa esta web' : 'Cookies used', es ? 'Solo almacenamiento técnico necesario para el funcionamiento: recordar el idioma, el modo claro u oscuro y la última página visitada. Se guarda en tu navegador y no identifica a nadie.' : 'Only technical storage needed for the site to work: remembering the language, light or dark mode and the last page visited. It stays in your browser and does not identify anyone.'], [es ? 'Analítica y terceros' : 'Analytics and third parties', es ? 'No se usan cookies de analítica, publicidad ni redes sociales. Las tipografías se cargan desde Google Fonts, que puede registrar tu dirección IP de forma técnica. Los mensajes del formulario de contacto se envían a través de FormSubmit (formsubmit.co), que los reenvía al correo de By QiYo.' : 'No analytics, advertising or social media cookies are used. Fonts are loaded from Google Fonts, which may technically log your IP address. Messages from the contact form are sent through FormSubmit (formsubmit.co), which forwards them to By QiYo’s email.'], [es ? 'Consentimiento' : 'Consent', es ? 'Al tratarse solo de almacenamiento técnico, no es necesario pedir consentimiento (art. 22.2 LSSI-CE). Si en el futuro se añade analítica, se mostrará un aviso para aceptarla o rechazarla.' : 'As only technical storage is used, consent is not required (art. 22.2 LSSI-CE). If analytics are added in future, a banner will let you accept or reject them.'], [es ? 'Cómo borrarlas' : 'How to delete them', es ? 'Puedes eliminar estos datos en cualquier momento desde la configuración de tu navegador.' : 'You can delete this data at any time from your browser settings.']];
 }
 function Legal(_ref) {
   var id = _ref.id;
