@@ -1971,7 +1971,9 @@ function Collection(_ref3) {
     theme: c.theme
   }), c.editorial ? React.createElement("div", {
     className: "qy-ed-groups"
-  }, c.editorial.map(function (gr, k) {
+  }, c.editorial.filter(function (gr) {
+    return !gr.hidden;
+  }).map(function (gr, k) {
     return React.createElement("div", {
       key: k,
       className: "qy-ed-group"

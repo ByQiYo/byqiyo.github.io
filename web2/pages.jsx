@@ -121,7 +121,7 @@ function Collection({ id }) {
         <SectionHead label={tr(QY.ui.editorial, lang)} right={c.editorial ? (lang === 'es' ? 'Por outfit' : 'By outfit') : null} theme={c.theme} />
         {c.editorial ? (
           <div className="qy-ed-groups">
-            {c.editorial.map((gr, k) => (
+            {c.editorial.filter(gr => !gr.hidden).map((gr, k) => (
               <div key={k} className="qy-ed-group">
                 {(gr.n || gr.name) && <div className="qy-ed-gh"><span className="qy-num" style={{ color: th.mute }}>{gr.n ? 'Outfit ' + gr.n + (gr.name ? ' · ' + tr(gr.name, lang) : '') : tr(gr.name, lang)}</span></div>}
                 <RunwayCarousel imgs={gr.imgs} />
