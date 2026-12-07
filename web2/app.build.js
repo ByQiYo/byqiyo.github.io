@@ -2316,7 +2316,7 @@ function Contact() {
     msg: 'Mensaje',
     ok: 'Mensaje enviado. Gracias, te respondo en breve.',
     sending: 'Enviando…',
-    err: 'No se ha podido enviar. Escríbeme directamente a ' + QY.contact.email + '.',
+    err: 'No se ha podido enviar. Escríbeme directamente a',
     reason: 'Motivo',
     h: 'Prensa, colaboraciones, pasarelas, exposiciones y confección a medida.'
   } : {
@@ -2325,7 +2325,7 @@ function Contact() {
     msg: 'Message',
     ok: 'Message sent. Thank you, I will reply soon.',
     sending: 'Sending…',
-    err: 'It could not be sent. Please write to ' + QY.contact.email + '.',
+    err: 'It could not be sent. Please write to',
     reason: 'Reason',
     h: 'Press, collaborations, runways, exhibitions and made-to-measure.'
   };
@@ -2376,7 +2376,8 @@ function Contact() {
       }).then(function (r) {
         return r.json();
       }).then(function (d) {
-        return setSent(d && (d.success === true || d.success === 'true') ? 'ok' : 'error');
+        if (!(d && (d.success === true || d.success === 'true'))) console.warn('FormSubmit:', d && d.message);
+        setSent(d && (d.success === true || d.success === 'true') ? 'ok' : 'error');
       })["catch"](function () {
         return setSent('error');
       });

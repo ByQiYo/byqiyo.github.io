@@ -269,7 +269,7 @@ function Contact() {
   const { lang } = useApp();
   const [sent, setSent] = useState('idle');
   const [reason, setReason] = useState(0);
-  const L = lang === 'es' ? { name: 'Nombre', email: 'Email', msg: 'Mensaje', ok: 'Mensaje enviado. Gracias, te respondo en breve.', sending: 'Enviando…', err: 'No se ha podido enviar. Escríbeme directamente a ' + QY.contact.email + '.', reason: 'Motivo', h: 'Prensa, colaboraciones, pasarelas, exposiciones y confección a medida.' } : { name: 'Name', email: 'Email', msg: 'Message', ok: 'Message sent. Thank you, I will reply soon.', sending: 'Sending…', err: 'It could not be sent. Please write to ' + QY.contact.email + '.', reason: 'Reason', h: 'Press, collaborations, runways, exhibitions and made-to-measure.' };
+  const L = lang === 'es' ? { name: 'Nombre', email: 'Email', msg: 'Mensaje', ok: 'Mensaje enviado. Gracias, te respondo en breve.', sending: 'Enviando…', err: 'No se ha podido enviar. Escríbeme directamente a', reason: 'Motivo', h: 'Prensa, colaboraciones, pasarelas, exposiciones y confección a medida.' } : { name: 'Name', email: 'Email', msg: 'Message', ok: 'Message sent. Thank you, I will reply soon.', sending: 'Sending…', err: 'It could not be sent. Please write to', reason: 'Reason', h: 'Press, collaborations, runways, exhibitions and made-to-measure.' };
   return (
     <div>
       <section className="qy-contact">
@@ -294,7 +294,7 @@ function Contact() {
               _replyto: f.correo.value, _template: 'table', _captcha: 'false',
               Motivo: tr(QY.contact.reasons[reason], 'es'), Nombre: f.nombre.value, Email: f.correo.value, Mensaje: f.mensaje.value,
             }),
-          }).then(r => r.json()).then(d => setSent(d && (d.success === true || d.success === 'true') ? 'ok' : 'error')).catch(() => setSent('error'));
+          }).then(r => r.json()).then(d => { if (!(d && (d.success === true || d.success === 'true'))) console.warn('FormSubmit:', d && d.message); setSent(d && (d.success === true || d.success === 'true') ? 'ok' : 'error'); }).catch(() => setSent('error'));
         }}>
           <input type="text" name="_honey" tabIndex="-1" autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
           <div className="qy-field full"><span className="qy-eyebrow qy-mute">{L.reason}</span>
