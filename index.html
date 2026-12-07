@@ -459,6 +459,11 @@ html.qy-snap{scroll-snap-type:y mandatory}
 .qy-pitch-b:hover,.qy-pitch-b.on{background:#0A0A0A;color:#fff;opacity:1}.qy-dark .qy-pitch-b:hover,.qy-dark .qy-pitch-b.on{background:#F2F2F2;color:#0A0A0A}
 @media (max-width:1024px){.qy-pitch{grid-template-columns:minmax(0,1fr);grid-template-areas:"who" "t" "btns";padding:40px var(--g)}.qy-pitch-btns{justify-content:flex-start}}
 .qy-pre{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:640px;margin:0 auto;padding:40px 20px;font-size:15px;line-height:1.6;color:#6F6F6F}.qy-pre h1{font-size:28px;font-weight:500;color:#0A0A0A}
+/* Formulario: el texto escrito sigue el color del tema (también en modo oscuro y con autocompletar) */
+.qy-field input,.qy-field textarea{color:inherit;caret-color:currentColor}
+.qy-dark{color-scheme:dark}
+.qy-field input:-webkit-autofill,.qy-field textarea:-webkit-autofill{-webkit-text-fill-color:#0A0A0A;transition:background-color 99999s 0s}
+.qy-dark .qy-field input:-webkit-autofill,.qy-dark .qy-field textarea:-webkit-autofill{-webkit-text-fill-color:#F2F2F2}
 </style>
 </head>
 <body>
@@ -470,10 +475,10 @@ html.qy-snap{scroll-snap-type:y mandatory}
 </main></div>
 <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
-<script src="web/image-slot.js?v=202612071348"></script>
-<script src="web2/data.js?v=202612071348"></script>
-<script src="lab3d/data.js?v=202612071348"></script>
+<script src="web/image-slot.js?v=202612071350"></script>
+<script src="web2/data.js?v=202612071350"></script>
+<script src="lab3d/data.js?v=202612071350"></script>
 <!-- El código de la web está precompilado en web2/app.build.js (fuentes: web/*.jsx, web2/*.jsx y web2/app.jsx). -->
-<script src="web2/app.build.js?v=202612071348"></script>
+<script src="web2/app.build.js?v=202612071350"></script>
 </body>
 </html>
