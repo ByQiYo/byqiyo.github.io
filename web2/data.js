@@ -186,6 +186,8 @@ window.QY = {
   },
   contact: {
     // Botones de la presentación en Inicio: se muestran solo cuando tienen enlace.
+  // Clave pública de Web3Forms para el formulario de contacto (envía a by.qiyo@gmail.com).
+  formKey: 'db8ce3fb-d9fe-49e2-8bc9-5f0fc6036bbc',
   cv: '', portfolio: '', linkedin: 'https://www.linkedin.com/in/carmen-%C3%A1lvarez-feriche-b9b78844b/',
   email: 'by.qiyo@gmail.com', instagram: '@by.qiyo', instagramUrl: 'https://www.instagram.com/by.qiyo/',
     reasons: [L('Prensa', 'Press'), L('Colaboración', 'Collaboration'), L('Pasarela / exposición', 'Runway / exhibition'), L('Confección a medida', 'Made to measure'), L('Otro', 'Other')],

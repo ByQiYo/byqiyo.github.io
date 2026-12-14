@@ -281,22 +281,24 @@ function Contact() {
           {QY.contact.linkedin && <a className="qy-body" href={QY.contact.linkedin} target="_blank" rel="noopener">LinkedIn</a>}
         </div>
         <form className="qy-form" onSubmit={e => {
-          // Envío directo con FormSubmit (sin abrir el correo de quien escribe).
+          // Envío directo con Web3Forms (sin abrir el correo de quien escribe). La clave es pública por diseño.
           e.preventDefault();
           const f = e.currentTarget;
-          if (f._honey.value) return;
+          if (f.botcheck.checked) return;
           setSent('sending');
-          fetch('https://formsubmit.co/ajax/' + QY.contact.email, {
+          const motivo = tr(QY.contact.reasons[reason], 'es');
+          fetch('https://api.web3forms.com/submit', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             body: JSON.stringify({
-              _subject: 'Web By QiYo · ' + tr(QY.contact.reasons[reason], 'es') + ' · ' + f.nombre.value,
-              _replyto: f.correo.value, _template: 'table', _captcha: 'false',
-              Motivo: tr(QY.contact.reasons[reason], 'es'), Nombre: f.nombre.value, Email: f.correo.value, Mensaje: f.mensaje.value,
+              access_key: QY.contact.formKey,
+              subject: 'Web By QiYo · ' + motivo + ' · ' + f.nombre.value,
+              from_name: 'Web By QiYo',
+              Motivo: motivo, name: f.nombre.value, email: f.correo.value, message: f.mensaje.value,
             }),
-          }).then(r => r.json()).then(d => { if (!(d && (d.success === true || d.success === 'true'))) console.warn('FormSubmit:', d && d.message); setSent(d && (d.success === true || d.success === 'true') ? 'ok' : 'error'); }).catch(() => setSent('error'));
+          }).then(r => r.json()).then(d => { if (!(d && d.success)) console.warn('Web3Forms:', d && d.message); setSent(d && d.success ? 'ok' : 'error'); }).catch(() => setSent('error'));
         }}>
-          <input type="text" name="_honey" tabIndex="-1" autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
+          <input type="checkbox" name="botcheck" tabIndex="-1" autoComplete="off" aria-hidden="true" style={{ display: 'none' }} />
           <div className="qy-field full"><span className="qy-eyebrow qy-mute">{L.reason}</span>
             <div className="qy-chips qy-chips-line">{QY.contact.reasons.map((r, i) => <button type="button" key={i} className={reason === i ? 'on' : ''} onClick={() => setReason(i)}>{tr(r, lang)}</button>)}</div>
           </div>
